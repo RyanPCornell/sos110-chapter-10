@@ -1490,6 +1490,8 @@ b.pos{color:var(--green);} b.neg{color:var(--red);} b.pipe{color:#1f7a73;} .on b
 .ll-bd{display:flex; flex-wrap:wrap; gap:.3rem; margin:.4rem 0;} .ll-bd div{flex:1 1 4.5rem; background:#fff; border:1px solid var(--line); border-radius:4px; padding:.25rem .4rem; text-align:center;}
 .ll-bd span{display:block; font:700 .6rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--ink3);} .ll-bd b{font:900 1.05rem 'Merriweather',serif;}
 .ll-hscore, .ll-hend{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:1.6rem;}
+.ll-hscore.one, .ll-hend.one{grid-template-columns:minmax(0,1fr); max-width:52rem; margin:0 auto; gap:.8rem;}
+.ll-tt.big{font-size:1.05rem;}
 .ll-tt{font:800 .7rem 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.12em; color:var(--blue); margin:.2rem 0 .45rem;}
 .ll-lbr{display:grid; grid-template-columns:2rem minmax(0,11rem) 1fr 3.4rem 3rem; gap:.5rem; align-items:center; padding:.28rem 0; border-top:1px solid var(--line); font-size:clamp(.82rem,1.25vw,1rem);}
 .ll-lbn{font:900 1.1rem 'Merriweather',serif; color:var(--ink3);} .ll-lbm{font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -2753,7 +2755,7 @@ function drought(t){ return 1-.8*ramp(t,5,7)+.8*ramp(t,20,22); }   /* the river'
    roles: 'core' (the answer uses it), 'extra' (real, optional), 'decoy' (not part of this system)
    truth keys: 'a>b' causal arrow {s, w, thr?}, 'a=>b' pipe (flow into stock, or stock out to flow) */
 var ROUNDS=[
-{ id:'thermo', ans:'Room temperature <b class=neg>−</b> Thermostat calls for heat <b class=pos>+</b> Furnace output <b class=pos>+</b> Room temperature. When the room cools, the thermostat calls for heat and the furnace warms the room back up. One minus sign makes the loop <b>balancing</b>. (Skipping the thermostat, Room temperature <b class=neg>−</b> Furnace, works too.)', n:'The Thermostat', scen:'Household', mult:1, dur:120, mode:'add', T:72, al:.12,
+{ id:'thermo', ans:'The push: Outdoor temperature <b class=neg>−</b> Heat loss through walls <b class=neg>−</b> Room temperature (colder outside, more heat escapes, the room cools). The loop that pushes back: Room temperature <b class=neg>−</b> Thermostat calls for heat <b class=pos>+</b> Furnace output <b class=pos>+</b> Room temperature. One minus sign around the loop makes it <b>balancing</b>. (Skipping the thermostat, Room temperature <b class=neg>−</b> Furnace, works too.)', n:'The Thermostat', scen:'Household', mult:1, dur:120, mode:'add', T:72, al:.12,
   story:'January in Flagstaff. Tonight a cold front drops the outdoor temperature from 30°F to 0°F, starting at 7 PM.',
   task:'Build a <b>balancing (negative) feedback loop</b> that holds the living room near <b>70°F</b> through the cold snap.',
   short:'a balancing loop that holds the room at 70°F',
@@ -2774,8 +2776,8 @@ var ROUNDS=[
          'out>temp':{s:1,w:.25}, 'out>loss':{s:-1,w:.5}, 'temp>loss':{s:1,w:.5}, 'loss>temp':{s:-1,w:.3},
          'furn>bill':{s:1,w:1.2}, 'call>bill':{s:1,w:.4}},
   goal:{loops:[{t:'B', must:['temp','furn']}]},
-  sol:{n:{temp:[260,380],call:[620,170],furn:[700,560]}, l:[['temp','call','n'],['call','furn','p'],['furn','temp','p']]},
-  hintN:1,
+  sol:{n:{out:[120,120],loss:[110,640],temp:[300,380],call:[640,170],furn:[720,580]},
+       l:[['out','loss','n'],['loss','temp','n'],['temp','call','n'],['call','furn','p'],['furn','temp','p']]},   /* hints add arrows in this order; the loop-closing arrow is last */
   check:function(r){ var T=r.v.temp.map(function(n){ return 70+10*n; }), fin=T[T.length-1], mn=Math.min.apply(null,T), mx=Math.max.apply(null,T);
     if(fin>=62 && fin<=78 && mn>=56 && mx<=82) return {ok:1, code:'held', head:'Held steady at '+Math.round(fin)+'°F',
       why:'When the room cooled, your loop turned the furnace up. That is a balancing (negative) feedback loop: it pushes back against change.'};
@@ -2783,7 +2785,7 @@ var ROUNDS=[
     if(fin<45) return {ok:0, code:'froze', head:'The room fell to '+Math.round(fin)+'°F', why:fin<38? 'The furnace shut down as the house cooled: a loop that amplifies the cold instead of opposing it.' : 'Nothing in your system pushed back against the cold. With no balancing loop through the furnace, the room just drifts.'};
     return {ok:0, code:'drift', head:'Drifted to '+Math.round(fin)+'°F', why:'Your system opposed the cold a little, but the furnace was not in a balancing loop strong enough to hold 70°F.'}; }
 },
-{ id:'ice', ans:'Arctic temperature <b class=neg>−</b> Sea ice <b class=pos>+</b> Reflectivity <b class=neg>−</b> Sunlight absorbed <b class=pos>+</b> Arctic temperature. Less ice means a darker surface that reflects less and absorbs more sunlight, which warms the Arctic further. Two minus signs cancel, so the loop is <b>reinforcing</b>.', n:'Arctic Sea Ice', scen:'Climate', mult:1, dur:150, mode:'add', T:60, al:.25, t0:1980,
+{ id:'ice', ans:'The nudge: Greenhouse gases <b class=pos>+</b> Arctic temperature. The loop that amplifies it: Arctic temperature <b class=neg>−</b> Sea ice <b class=pos>+</b> Reflectivity <b class=neg>−</b> Sunlight absorbed <b class=pos>+</b> Arctic temperature. Less ice means a darker surface that reflects less and absorbs more sunlight, which warms the Arctic further. Two minus signs cancel, so the loop is <b>reinforcing</b>.', n:'Arctic Sea Ice', scen:'Climate', mult:1, dur:150, mode:'add', T:60, al:.25, t0:1980,
   story:'Satellites have measured Arctic sea ice since 1979. A small, steady warming from greenhouse gases is melting it, and the melting is speeding up.',
   task:'Build the <b>reinforcing (positive) feedback loop</b> that turns a small warming nudge into accelerating ice loss. Your model is tested against the satellite record.',
   short:'a reinforcing loop that matches the satellite record',
@@ -2803,7 +2805,8 @@ var ROUNDS=[
          'abs>ice':{s:-1,w:.3}, 'ghg>temp':{s:1,w:.6}, 'ice>bear':{s:1,w:1}},
   goal:{loops:[{t:'R', must:['temp','ice']}]},
   obs:[[0,100],[5,96],[10,93],[15,88],[20,85],[25,76],[30,69],[35,62],[40,58],[43,56]],
-  sol:{n:{temp:[220,320],ice:[600,150],alb:[820,430],abs:[460,600]}, l:[['temp','ice','n'],['ice','alb','p'],['alb','abs','n'],['abs','temp','p']]},
+  sol:{n:{ghg:[90,110],temp:[230,360],ice:[600,150],alb:[830,430],abs:[470,620]},
+       l:[['ghg','temp','p'],['temp','ice','n'],['ice','alb','p'],['alb','abs','n'],['abs','temp','p']]},
   check:function(r){ var I=r.v.ice.map(function(n){ return clamp(100+20*n,0,106); }), fin=I[I.length-1], half=I[30];
     var err=0, k=0; ROUNDS[1].obs.forEach(function(o){ err+=Math.pow(I[o[0]]-o[1],2); k++; }); var rmse=Math.sqrt(err/k);
     var accel=(I[30]-I[59]) > (I[0]-I[30])+4;
@@ -2813,7 +2816,7 @@ var ROUNDS=[
     if(fin>=85) return {ok:0, code:'steady', head:'Ice barely changed ('+Math.round(fin)+'%)', why:'Your system resisted the warming. That is balancing behavior, or no loop at all; the satellites show change being amplified.'};
     return {ok:0, code:'slow', head:'Ice down only to '+Math.round(fin)+'%', why:'The warming nudge melted some ice, but nothing amplified it. Without a reinforcing loop, a small push stays small.'}; }
 },
-{ id:'app', ans:'Students without the app <b class=pipe>⇒</b> Sign-ups <b class=pipe>⇒</b> Users. More users bring more sign-ups (Users <b class=pos>+</b> Sign-ups): <b>reinforcing</b> growth. Fewer students left means fewer sign-ups (Students without the app <b class=pos>+</b> Sign-ups): the <b>balancing</b> limit. Together: an S-curve.', n:'The Campus App', scen:'Business', mult:1.5, dur:210, mode:'mul', T:60, al:.5,
+{ id:'app', ans:'Students without the app <b class=pipe>⇒</b> Sign-ups <b class=pipe>⇒</b> Users. More users mean more word of mouth, and more word of mouth means more sign-ups (Users <b class=pos>+</b> Word of mouth <b class=pos>+</b> Sign-ups): <b>reinforcing</b> growth. Fewer students left means fewer sign-ups (Students without the app <b class=pos>+</b> Sign-ups): the <b>balancing</b> limit. Together: an S-curve. (Users <b class=pos>+</b> Sign-ups directly works too.)', n:'The Campus App', scen:'Business', mult:1.5, dur:210, mode:'mul', T:60, al:.5,
   story:'Two students launch a study app at a university of 50,000 students. It spreads only by word of mouth. Simulated sign-up data (a made-up example, not a real app) shows a slow start, an explosion, then a plateau.',
   task:'Build a <b>stock-and-flow model</b> that reproduces the sign-up data. An <b>S-curve</b> needs a <b>reinforcing</b> loop and a <b>balancing</b> loop working together.',
   short:'an S-curve: reinforcing growth, then a balancing limit',
@@ -2832,7 +2835,8 @@ var ROUNDS=[
          'users>wom':{s:1,w:1}, 'wom>sign':{s:1,w:1}, 'users>sign':{s:1,w:1}, 'pot>sign':{s:1,w:1}, 'users>unin':{s:1,w:1},
          'ads>sign':{s:1,w:.25}, 'ads>wom':{s:1,w:.25}},
   goal:{sfd:'users', loops:[{t:'R', must:['users','sign']},{t:'B', must:['sign']}]},
-  sol:{n:{pot:[170,360],sign:[500,360],users:[830,360]}, l:[['pot','sign','f'],['sign','users','f'],['users','sign','p'],['pot','sign','p']]},
+  sol:{n:{pot:[170,420],sign:[500,420],users:[830,420],wom:[660,150]},
+       l:[['pot','sign','f'],['sign','users','f'],['pot','sign','p'],['users','wom','p'],['wom','sign','p']]},
   check:function(r){ var U=r.v.users, fin=U[U.length-1], mx=Math.max.apply(null,U), D=r.obs;
     var err=0; for(var t=0;t<U.length;t+=3) err+=Math.pow((Math.min(U[t],80000)-D[t])/50000,2); var rmse=Math.sqrt(err/Math.ceil(U.length/3));
     if(mx>55000) return {ok:0, code:'boom', head:Math.round(mx).toLocaleString()+' users on a campus of 50,000', why:'Sign-ups never ran out of people. Without a stock of potential users draining into Users, nothing limits the reinforcing loop.'};
@@ -2841,7 +2845,7 @@ var ROUNDS=[
     if(fin<8000) return {ok:0, code:'flat', head:'Only '+Math.round(fin).toLocaleString()+' users', why:'Nothing made growth feed on itself. Users have to cause more sign-ups (word of mouth) for a reinforcing loop.'};
     return {ok:0, code:'cliff', head:'Growth, then a hard stop', why:'Your growth ran at full speed until the last student signed up. Real adoption slows as the pool shrinks: sign-ups should depend on the students still without the app.'}; }
 },
-{ id:'shop', ans:'Deliveries <b class=pipe>⇒</b> T-shirts in stock <b class=pipe>⇒</b> Sales: the stock, its inflow and its outflow. Then T-shirts in stock <b class=neg>−</b> Deliveries: when the shelves run low, order more; when they are full, order less. One minus sign: a <b>balancing</b> loop. (Routing it through Orders to the factory works too.)', n:'The T-Shirt Shop', scen:'Business', mult:1.5, dur:180, mode:'mul', T:30, al:.35,
+{ id:'shop', ans:'Deliveries <b class=pipe>⇒</b> T-shirts in stock <b class=pipe>⇒</b> Sales: the stock, its inflow and its outflow, with Customer demand <b class=pos>+</b> Sales driving the game-day rush. The ordering rule: T-shirts in stock <b class=neg>−</b> Orders to the factory <b class=pos>+</b> Deliveries. When the shelves run low, order more; when they are full, order less. One minus sign: a <b>balancing</b> loop. (T-shirts in stock <b class=neg>−</b> Deliveries directly works too.)', n:'The T-Shirt Shop', scen:'Business', mult:1.5, dur:180, mode:'mul', T:30, al:.35,
   story:'The campus store sells about 10 ASU T-shirts a week and keeps 100 in stock. Football season is coming: from week 8 to week 18, game-day demand will more than double. Every shirt sold earns $12; every shirt sitting in the stockroom costs storage, and every customer turned away is a lost sale.',
   task:'Build a <b>stock-and-flow model</b> of the shop’s T-shirts with a <b>balancing ordering rule</b>, so the shop never sells out and the stockroom never overflows.',
   short:'never sold out, never overflowing',
@@ -2863,7 +2867,8 @@ var ROUNDS=[
          'dem>sales':{s:1,w:1}, 'inv>sales':{s:1,w:.15}, 'price>sales':{s:-1,w:.8}, 'price>dem':{s:-1,w:.8},
          'sales>profit':{s:1,w:1}, 'inv>cost':{s:1,w:1}, 'cost>profit':{s:-1,w:1}, 'price>profit':{s:1,w:.5}},
   goal:{sfd:'inv', loops:[{t:'B', must:['inv','del']}]},
-  sol:{n:{del:[180,330],inv:[500,330],sales:[820,330]}, l:[['del','inv','f'],['inv','sales','f'],['inv','del','n']]},
+  sol:{n:{del:[180,330],inv:[500,330],sales:[820,330],dem:[820,90],ord:[340,610]},
+       l:[['del','inv','f'],['inv','sales','f'],['dem','sales','p'],['inv','ord','n'],['ord','del','p']]},
   check:function(r){ var I=r.v.inv, mn=Math.min.apply(null,I), mx=Math.max.apply(null,I), pf=shopProfit(r), out=I.filter(function(x){ return x<=6; }).length;
     if(mx>=180) return {ok:0, code:'over', head:'The stockroom overflowed: '+Math.round(mx)+' T-shirts', why:'Deliveries kept coming whether or not the T-shirts sold. Storage costs ate the profit ($'+pf.toLocaleString()+').'};
     if(out>0 || mn<15) return {ok:0, code:'sold', head: out? 'Sold out for '+out+' weeks of the rush' : 'Down to '+Math.round(mn)+' T-shirts: nearly sold out', why:'The stock fell and nothing told the shop to order more. Customers walked away; profit was $'+pf.toLocaleString()+'.'};
@@ -3871,13 +3876,14 @@ function Builder(el, ri, d0, opt){
     if(mode==='n') toast('Drag from a <b>cause</b> to its <b>effect</b>: more of one means <b>less</b> of the other.');
     if(mode==='f') toast('Drag a <b>pipe</b> from a flow into a stock, or from a stock out to a flow.'); }); });
   render();
-  /* a hint lays out every piece the model answer uses and draws about half of its arrows; the student's own work stays */
-  function applyHint(){ var S=R.sol, n=S.l.length, k=R.hintN!=null? R.hintN : Math.max(R.locked?0:1, Math.floor(n/2));
+  /* hints come in steps: hint 1 lays out every piece the model answer uses; each later hint adds one more of its
+     arrows, in the order listed in R.sol.l, stopping one arrow short of the full answer. The student's own work stays. */
+  function applyHint(level){ var S=R.sol, n=S.l.length, k=Math.max(0, Math.min((level||1)-1, n-1));
     Object.keys(S.n).forEach(function(q){ if(!d.n[q] && !(R.locked&&R.locked.n[q])){
       if(R.locked && R.pieces[q].k==='pol'){ Object.keys(d.n).forEach(function(z){ if(R.pieces[z].k==='pol') delete d.n[z]; }); d.l=[]; }
       d.n[q]=S.n[q].slice(); } });
     S.l.slice(0,k).forEach(function(l){ if(!d.l.some(function(m){ return m[0]===l[0]&&m[1]===l[1]&&(m[2]==='f')===(l[2]==='f'); })) d.l.push(l.slice()); });
-    changed(); toast('Hint: the pieces you need are on the canvas'+(k? ', with '+k+' of the arrows' : '')+'. Finish the system.'); }
+    changed(); toast(k? 'Hint '+level+': '+k+' of the arrows are drawn. Finish the system.' : 'Hint 1: the pieces you need are on the canvas. Now connect them.'); }
   return {get:function(){ return d; }, hint:applyHint, lock:function(){ opt=opt||{}; opt.locked=true; el.classList.add('locked'); }};
 }
 
@@ -3918,9 +3924,7 @@ function RunView(el, ri, d, ev, opt){
     PH.hidden=true; var v=ev.verdict, w= v==='M'? 'Match' : v==='P'? 'Partial match' : 'No match';
     VE.className='ll-verdict v'+v; VE.hidden=false;
     VE.innerHTML='<div class="ll-stamp">'+w+'</div><div class="ll-vh">'+esc(ev.chk.head)+'</div><div class="ll-vw">'+esc(ev.note||ev.chk.why)+'</div>'+
-      (ev.fb && ev.fb.length && !opt.noPts? '<ul class="ll-fb">'+ev.fb.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>' : '')+
-      (opt.noPts? '' : '<div class="ll-vp"><span>+<b data-cnt>0</b> points</span>'+(ev.bonus? '<em>includes +'+ev.bonus+' for your prediction</em>' : '')+(ev.hint? '<em>hint used: 70% of the round’s points</em>' : '')+'</div>');
-    if(!opt.noPts){ var c=VE.querySelector('[data-cnt]'), s0=performance.now(); (function tick(n){ var f=Math.min(1,(n-s0)/900); c.textContent=Math.round(ev.pts*f*(2-f)); if(f<1&&alive) requestAnimationFrame(tick); })(s0); }
+      (ev.fb && ev.fb.length? '<ul class="ll-fb">'+ev.fb.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>' : '');   /* Oct 18: no points, only feedback */
     if(v==='M') confetti(el.querySelector('[data-conf]'));
     setTimeout(function(){ if(alive) VE.classList.add('dock'); }, 3800);
     VE.addEventListener('click',function(){ VE.classList.toggle('dock'); });
@@ -3970,7 +3974,13 @@ function optIn(){ return ls('ll-ok:'+GID)!=='0'; }
 function dKey(r){ return 'll-d:'+GID+':'+g()+':'+r; }
 function myD(r){ return dec(ls(dKey(r))||''); }
 function myPred(){ return +(ls('ll-pr:'+GID+':'+g())||0); }
-function hintUsed(r){ return !!ls('ll-hint:'+GID+':'+g()+':'+r); }
+function hintLevel(r){ return parseInt(ls('ll-hint:'+GID+':'+g()+':'+r),10)||0; }
+function hintMax(R){ return Math.max(1, R.sol.l.length); }   /* hint 1 = the pieces; then one arrow per hint, never the last one */
+function hintBox(r){ var R=ROUNDS[r], L=hintLevel(r), M=hintMax(R);
+  var used=L? '<span class="ll-hintused">Hints used: '+L+' of '+M+'</span>' : '';
+  if(L>=M) return used+'<em>That is every hint for this round. The last step is yours.</em>';
+  var what= L===0? 'show the pieces you need' : 'draw one more arrow';
+  return used+'<button class="ll-btn ghost" data-hint>Hint '+(L+1)+' of '+M+': '+what+'</button>'; }
 var ADJ=['Balancing','Reinforcing','Curious','Steady','Delayed','Emergent','Resilient','Adaptive','Nonlinear','Systemic'],
     NOUN=['Otter','Heron','Falcon','Beaver','Lynx','Tortoise','Coyote','Ibis','Javelina','Roadrunner','Gila Monster','Quail'];
 function suggest(){ var h=hashf(PK); return ADJ[Math.floor(h*ADJ.length)]+' '+NOUN[Math.floor(hashf(PK+'n')*NOUN.length)]; }
@@ -3992,7 +4002,7 @@ function clockText(){ if(ph()!=='build'||!state.dur) return ''; var t=Math.ceil(
 
 /* ── shared pieces of markup ── */
 function conceptCards(R){ var cs=R.cards||R.concepts; if(!cs.length) return ''; return '<div class="ll-cons">'+cs.map(function(c){ var C=CONCEPTS[c]; return '<div class="ll-con"><b>'+C[0]+'</b><span>'+C[1]+'</span></div>'; }).join('')+'</div>'; }
-function roundHead(R,i){ return '<div class="ll-rh"><span class="ll-rn">Round '+(i+1)+' of '+ROUNDS.length+'</span><span class="ll-sc">'+R.scen+'</span>'+(R.mult>1? '<span class="ll-mult">×'+R.mult+' points</span>' : '')+'</div><h3 class="ll-rt">'+R.n+'</h3>'; }
+function roundHead(R,i){ return '<div class="ll-rh"><span class="ll-rn">Round '+(i+1)+' of '+ROUNDS.length+'</span><span class="ll-sc">'+R.scen+'</span>'+'</div><h3 class="ll-rt">'+R.n+'</h3>'; }
 function startState(ri){ return simulate(ROUNDS[ri], ROUNDS[ri].locked? {n:{},l:[]} : {n:{},l:[]}, 'brief'); }
 function heroArt(){ return '<svg viewBox="0 0 640 230" class="ll-hero">'+
   '<g fill="none" stroke-linecap="round" stroke-width="7">'+
@@ -4018,7 +4028,7 @@ function phoneView(p){
     (conceptCards(R)? '<details class="ll-det"><summary>Key terms</summary>'+conceptCards(R)+'</details>' : '')+
     (R.id==='green'? '<div class="ll-pred"><label>I predict the lake tips in <b>year <span data-pv>'+(myPred()||15)+'</span></b><input type="range" min="1" max="30" value="'+(myPred()||15)+'" data-pred></label><em>Up to +20 points for a close guess. Tipping points are hard to predict.</em></div>' : '')+
     '<div class="ll-legend"><div><b class="pos">+</b> more cause, more effect</div><div><b class="neg">−</b> more cause, less effect</div>'+(Object.keys(R.pieces).some(function(k){ return R.pieces[k].k==='flow'; })? '<div><b class="pipe">⇒</b> pipe: a flow into or out of a stock</div>' : '')+'<div class="ll-lgk">Shapes: <span>○ variable</span>'+(Object.keys(R.pieces).some(function(k){ return R.pieces[k].k==='stock'; })? '<span>▭ stock</span><span>⧓ flow</span>' : '')+'</div></div>'+
-    '<div class="ll-hintbox" data-hintbox>'+(hintUsed(rd())? '<span class="ll-hintused">Hint used: this round is worth 70% of its points.</span>' : '<button class="ll-btn ghost" data-hint>Hint: place the pieces</button><em>Costs 30% of this round’s points.</em>')+'</div>'+
+    '<div class="ll-hintbox" data-hintbox>'+hintBox(rd())+'</div>'+
     optBox()+'</div><div data-bld></div></div>';
   if(p==='run') return '<div class="ll-rhs">'+roundHead(R,rd())+'</div><div data-run></div><div data-after></div>';
   if(p==='score') return scorePhone();
@@ -4026,31 +4036,27 @@ function phoneView(p){
   return '';
 }
 function optBox(){ return '<label class="ll-cb sm"><input type="checkbox" data-ok'+(optIn()?' checked':'')+'> My system can be shown on the big screen</label>'; }
-function myEval(ri){ var d=myD(ri); if(!d.l.length && !Object.keys(d.n).length) return null; return evaluate(ri, d, PK, myPred(), hintUsed(ri)); }
-function totals(){ var lb=(state.lb||{})[PK]; if(!lb) return null; var q=String(lb).split('|'); return {tot:+q[0], rank:+q[1], n:+q[2]}; }
-function scorePhone(){ var e=myEval(rd()), t=totals(), R=ROUNDS[rd()];
-  return roundHead(R,rd())+(e? '<div class="ll-sum v'+e.verdict+'"><div class="ll-stamp sm">'+(e.verdict==='M'?'Match':e.verdict==='P'?'Partial':'No match')+'</div><b>'+esc(e.chk.head)+'</b><span>+'+e.pts+' points</span>'+(e.note? '<em class="ll-vw">'+esc(e.note)+'</em>' : '')+(e.fb.length? '<ul class="ll-fb">'+e.fb.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>' : '')+'</div>' : '<div class="ll-sum vN"><b>No system this round.</b></div>')+
-    (t? '<div class="ll-tot"><div><span>Total</span><b>'+t.tot+'</b></div><div><span>Rank</span><b>#'+t.rank+'</b><em>of '+t.n+'</em></div></div>' : '')+
-    (e? breakdown(e,R) : '')+'<p class="ll-muted">The class results are on the big screen.</p>'; }
-function breakdown(e,R){ return '<div class="ll-bd"><div><span>Behavior</span><b>'+e.parts.beh+'</b></div><div><span>Structure</span><b>'+e.parts.str+'</b></div><div><span>Arrows</span><b>'+e.parts.acc+'</b></div><div><span>Pieces</span><b>'+e.parts.comp+'</b></div>'+(e.bonus?'<div><span>Prediction</span><b>+'+e.bonus+'</b></div>':'')+'</div>'; }
+function myEval(ri){ var d=myD(ri); if(!d.l.length && !Object.keys(d.n).length) return null; return evaluate(ri, d, PK, myPred(), 0); }
+function scorePhone(){ var e=myEval(rd()), R=ROUNDS[rd()];
+  return roundHead(R,rd())+(e? '<div class="ll-sum v'+e.verdict+'"><div class="ll-stamp sm">'+(e.verdict==='M'?'Match':e.verdict==='P'?'Partial':'No match')+'</div><b>'+esc(e.chk.head)+'</b>'+(e.note? '<em class="ll-vw">'+esc(e.note)+'</em>' : '')+(e.fb.length? '<ul class="ll-fb">'+e.fb.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>' : '')+'</div>' : '<div class="ll-sum vN"><b>No system this round.</b></div>')+
+    '<p class="ll-muted">The class results are on the big screen.</p>'; }
 
 /* ── the end: each student's portfolio of their own six systems ── */
 var TITLES=[[.85,'Master of Feedback'],[.65,'Systems Architect'],[.45,'Loop Engineer'],[.25,'Loop Apprentice'],[0,'Curious Modeler']];
 var BADGE={shop:'The Shopkeeper', thermo:'The Balancer', ice:'The Amplifier', lake:'The Stockkeeper', app:'The S-Curve Surfer', green:'The Threshold Seer', city:'The Lever Finder'};
-function maxPts(){ return ROUNDS.reduce(function(a,R){ return a+100*R.mult; },0); }   /* 700 for the five rounds (the old +20 prediction bonus is gone) */
 function portfolio(){
-  var t=totals(), sum=0, plates='', badges=[];
+  var plates='', badges=[];
   ROUNDS.forEach(function(R,i){ var e=myEval(i);
     if(!e){ plates+='<div class="ll-plate none"><div class="ll-ptop"><span>'+(i+1)+'</span>'+R.n+'</div><div class="ll-pempty">Not played</div></div>'; return; }
-    sum+=e.pts; if(e.verdict==='M') badges.push(BADGE[R.id]);
+    if(e.verdict==='M') badges.push(BADGE[R.id]);
     var s=SC[R.id].st(e.r,R.T);
     plates+='<div class="ll-plate v'+e.verdict+'"><div class="ll-ptop"><span>'+(i+1)+'</span>'+R.n+'<em>'+R.scen+'</em></div>'+sceneStill(i,e.r,R.T,4)+
       '<div class="ll-pstamp">'+(e.verdict==='M'?'Match':e.verdict==='P'?'Partial':'No match')+'</div>'+
       '<div class="ll-pcap"><b>'+esc(e.chk.head)+'</b><span>'+esc(SC[R.id].cap(s))+'</span></div>'+
-      '<svg viewBox="0 0 400 230" class="ll-pbot">'+botSVG(R,e.r,R.T)+'</svg><div class="ll-ppts">+'+e.pts+'</div></div>'; });
-  var tot=t? t.tot : sum, frac=tot/maxPts(), ttl=TITLES.filter(function(x){ return frac>=x[0]; })[0][1];
+      '<svg viewBox="0 0 400 230" class="ll-pbot">'+botSVG(R,e.r,R.T)+'</svg></div>'; });
+  var frac=badges.length/ROUNDS.length, ttl=TITLES.filter(function(x){ return frac>=x[0]; })[0][1];
   return '<div class="ll-cert"><div class="ll-cseal">'+heroArt()+'</div><div class="ll-ctxt"><span>Loop Lab · Certificate of Systems Thinking</span><b>'+esc(myNick())+'</b><em>'+ttl+'</em>'+
-    '<div class="ll-cnum"><div><i>'+tot+'</i>points</div>'+(t? '<div><i>#'+t.rank+'</i>of '+t.n+'</div>' : '')+'<div><i>'+badges.length+'</i>of '+ROUNDS.length+' matched</div></div>'+
+    '<div class="ll-cnum"><div><i>'+badges.length+'</i>of '+ROUNDS.length+' systems matched</div></div>'+
     (badges.length? '<div class="ll-badges">'+badges.map(function(b){ return '<span>'+b+'</span>'; }).join('')+'</div>' : '')+'</div></div>'+
     '<div class="ll-plates">'+plates+'</div>';
 }
@@ -4059,7 +4065,7 @@ function portfolio(){
 function hostView(p){
   var R=ROUNDS[rd()], ps=players(), n=Object.keys(ps).filter(function(k){ return ps[k] && ps[k].g===g(); }).length;
   if(p==='idle'||p==='lobby') return '<div class="ll-hlobby"><div>'+heroArt()+'<p class="ll-big">Loop Lab</p><p class="ll-lead big">Five rounds. Each one is a scenario and a job: build a system that does the job before the timer runs out. Then every system <b>runs</b>.</p>'+
-    '<ol class="ll-rlist">'+ROUNDS.map(function(r){ return '<li><b>'+r.n+'</b><span>'+r.scen+' · '+r.concepts.map(function(c){ return CONCEPTS[c][0].toLowerCase(); }).join(', ')+'</span>'+(r.mult>1?'<em>×'+r.mult+'</em>':'')+'</li>'; }).join('')+'</ol></div>'+
+    '<ol class="ll-rlist">'+ROUNDS.map(function(r){ return '<li><b>'+r.n+'</b><span>'+r.scen+' · '+r.concepts.map(function(c){ return CONCEPTS[c][0].toLowerCase(); }).join(', ')+'</span>'+'</li>'; }).join('')+'</ol></div>'+
     '<div class="ll-hjoin"><div class="ll-hn"><b>'+n+'</b> joined'+(function(){ var t=Object.keys(ps).filter(function(k){ return ps[k]&&ps[k].g===g()&&ps[k].tm; }).length; return t? ' &#183; '+t+(t===1?' team':' teams') : ''; })()+'</div><div class="ll-names">'+Object.keys(ps).filter(function(k){ return ps[k]&&ps[k].g===g(); }).sort(function(a,b){ return ((state.num||{})[a]||999)-((state.num||{})[b]||999); }).slice(0,90).map(function(k){ return '<span>'+esc(nameOf(k))+'</span>'; }).join('')+'</div></div></div>';
   if(p==='brief') return '<div class="ll-hbrief"><div>'+roundHead(R,rd())+'<p class="ll-story big">'+R.story+'</p><div class="ll-task big">'+R.task+'</div>'+conceptCards(R)+'</div><div class="ll-still big" data-anim></div></div>';
   if(p==='build'){
@@ -4077,25 +4083,19 @@ function tallyHTML(ri){ var t=tally(ri); if(!t.n) return '';
 var evCache={};
 function scoreOf(k,q,r){ if(q.s && q.s[r]!=null) return +q.s[r]||0; if(!q.d||!q.d[r]) return 0; if(+r>rd()||(+r===rd()&&ph()!=='run'&&ph()!=='score'&&ph()!=='end')) return 0;
   var ck=k+':'+r+':'+q.d[r]; if(evCache[ck]==null) evCache[ck]=evaluate(+r, dec(q.d[r]), k, (q.pr||{})[r]||0, (q.h||{})[r]).pts; return evCache[ck]; }
-function standings(){ var ps=players(), arr=[]; Object.keys(ps).forEach(function(k){ var q=ps[k]; if(!q||q.g!==g()) return; var s=0, last=0, rs={};
-  Object.keys(q.s||{}).forEach(function(r){ rs[r]=1; }); Object.keys(q.d||{}).forEach(function(r){ rs[r]=1; });
-  Object.keys(rs).forEach(function(r){ s+=scoreOf(k,q,r); }); last=scoreOf(k,q,String(rd())); arr.push({k:k, nm:nameOf(k), s:s, last:last}); });
-  arr.sort(function(a,b){ return b.s-a.s; }); return arr; }
 function hostScore(){
-  var R=ROUNDS[rd()], st=standings(), rows=roundRows(rd()).filter(function(x){ return x.d; }), n=rows.length||1;
+  var R=ROUNDS[rd()], rows=roundRows(rd()).filter(function(x){ return x.d; }), n=rows.length||1;
   var decoy=0, bad=0, sign=0, loop=0;
   rows.forEach(function(x){ var F=withLocked(R,x.d), cl=classify(R,F); if(Object.keys(x.d.n).some(function(k){ return R.pieces[k]&&R.pieces[k].role==='decoy'; })) decoy++;
     if(cl.slice(F.l.length-x.d.l.length).indexOf('bad')>=0) bad++; if(cl.slice(F.l.length-x.d.l.length).indexOf('sign')>=0) sign++;
     var need=(R.goal.loops||[])[0]; if(need && findLoops(R,F,true).some(function(L){ return L.t===need.t; })) loop++; });
-  var mx=st.length? Math.max(1,st[0].s) : 1;
-  var lb=st.slice(0,10).map(function(x,i){ return '<div class="ll-lbr"><span class="ll-lbn">'+(i+1)+'</span><span class="ll-lbm">'+esc(x.nm)+'</span><i style="width:'+Math.round(x.s/mx*100)+'%"></i><b>'+x.s+'</b><em>+'+x.last+'</em></div>'; }).join('');
   var pr='';
   if(R.id==='green'){ var tips={}, preds={}; rows.forEach(function(x){ var tp=trueTip(R,x.k); if(tp>0) tips[tp]=(tips[tp]||0)+1; if(x.pr) preds[x.pr]=(preds[x.pr]||0)+1; });
     var mxc=1; for(var y=1;y<=30;y++) mxc=Math.max(mxc,tips[y]||0,preds[y]||0);
     pr='<div class="ll-hist"><div class="ll-tt">When did each lake actually tip? (same model, different weather)</div><div class="ll-hbars">';
     for(var y2=1;y2<=30;y2++) pr+='<div><i class="a" style="height:'+Math.round((tips[y2]||0)/mxc*100)+'%"></i><i class="b" style="height:'+Math.round((preds[y2]||0)/mxc*100)+'%"></i><span>'+(y2%5===0?y2:'')+'</span></div>';
     pr+='</div><div class="ll-hleg"><span class="a">actual tipping year</span><span class="b">your predictions</span></div></div>'; }
-  return '<div class="ll-hscore"><div><div class="ll-tt">Leaderboard after round '+(rd()+1)+'</div><div class="ll-lb">'+(lb||'<p class="ll-muted">No scores yet.</p>')+'</div></div>'+
+  return '<div class="ll-hscore one"><div class="ll-tt big">Class results, round '+(rd()+1)+'</div>'+
     '<div>'+tallyHTML(rd())+'<div class="ll-mist"><div class="ll-tt">What the class built</div>'+
       (R.goal.loops? '<div><b>'+Math.round(loop/n*100)+'%</b> built a real '+(R.goal.loops[0].t==='R'?'reinforcing':'balancing')+' loop</div>' : '')+
       '<div><b>'+Math.round(bad/n*100)+'%</b> drew an arrow that is not a real cause-and-effect relationship</div>'+
@@ -4103,11 +4103,8 @@ function hostScore(){
       '<div><b>'+Math.round(decoy/n*100)+'%</b> used a decoy piece</div></div>'+pr+'</div></div>';
 }
 function hostEnd(){
-  var st=standings(), pod=st.slice(0,3), order=[1,0,2];
-  var podium='<div class="ll-podium">'+order.map(function(i){ var x=pod[i]; if(!x) return '<div></div>'; return '<div class="ll-pod p'+(i+1)+'"><b>'+esc(x.nm)+'</b><span>'+x.s+' pts</span><i>'+(i+1)+'</i></div>'; }).join('')+'</div>';
   var rates=ROUNDS.map(function(R,i){ var t=tally(i), f=t.n? t.c.M/t.n : 0; return '<div class="ll-rate"><span>'+(i+1)+'. '+R.n+'<em>'+R.concepts.map(function(c){ return CONCEPTS[c][0]; }).join(' · ')+'</em></span><i style="width:'+Math.round(f*100)+'%"></i><b>'+Math.round(f*100)+'%</b></div>'; }).join('');
-  return '<div class="ll-hend"><div>'+podium+'<div class="ll-lb sm">'+st.slice(3,12).map(function(x,i){ return '<div class="ll-lbr"><span class="ll-lbn">'+(i+4)+'</span><span class="ll-lbm">'+esc(x.nm)+'</span><b>'+x.s+'</b></div>'; }).join('')+'</div></div>'+
-    '<div><div class="ll-tt">Share of the class whose system matched</div>'+rates+'<p class="ll-muted">Every student’s screen now shows their own portfolio: a plate for each system they built, as it ended.</p></div></div>';
+  return '<div class="ll-hend one"><div><div class="ll-tt">Share of the class whose system matched</div>'+rates+'<p class="ll-muted">Every student&#8217;s screen now shows their own portfolio: a plate for each system they built, as it ended.</p></div></div>';
 }
 function hostBar(){
   var p=ph(), b=function(h,t,c){ return '<button class="ll-btn '+(c||'')+'" data-h="'+h+'">'+t+'</button>'; }, x='<span class="ll-hl">Instructor</span>', last=rd()>=ROUNDS.length-1;
@@ -4115,7 +4112,7 @@ function hostBar(){
   if(p==='lobby') x+='<label>Build time <select data-tscale><option value=".75">shorter</option><option value="1" selected>normal</option><option value="1.5">longer</option></select></label>'+b('brief','Start round 1 ▸');
   if(p==='brief') x+='<label>Timer <select data-dur>'+[60,90,120,150,180,210,240,300].map(function(s){ var d=Math.round(ROUNDS[rd()].dur*(+state.ts||1)/30)*30; return '<option'+(s===d?' selected':'')+' value="'+s+'">'+Math.floor(s/60)+':'+('0'+s%60).slice(-2)+'</option>'; }).join('')+'</select></label>'+b('build','Start building ▸');
   if(p==='build') x+=b('run','End building now ▸');
-  if(p==='run') x+=b('replay','↻ Replay','ghost')+b('worked','Show one that worked','ghost')+b('another','Pick new systems','ghost')+b('model','Possible answer','ghost')+b('score','Scores ▸');
+  if(p==='run') x+=b('replay','↻ Replay','ghost')+b('worked','Show one that worked','ghost')+b('another','Pick new systems','ghost')+b('model','Possible answer','ghost')+b('score','Class results ▸');
   if(p==='score') x+= last? b('end','Final results ▸') : b('next','Round '+(rd()+2)+' ▸')+b('end','End game','ghost');
   return x+b('reset','Reset','ghost');
 }
@@ -4151,7 +4148,7 @@ function showWorked(){
   if(!hit.length){ var t=$('[data-tally]'); if(t) t.insertAdjacentHTML('afterbegin','<div class="ll-next">No other opted-in system matched this round.</div>'); return; }
   seq=[hit[Math.floor(Math.random()*hit.length)], {model:1}]; playItem(0);
 }
-function hScore(){ var st=standings(), lb={}; st.forEach(function(x,i){ lb[x.k]=x.s+'|'+(i+1)+'|'+st.length; }); setPhase({ph:'score', lb:lb}); }
+function hScore(){ setPhase({ph:'score'}); }   /* no scores or leaderboard (Oct 18): the phase just shows the class results */
 
 var hostRunKey=null, endedKey=null, ansT=null, seq=[], seqI=0;
 function startHostRun(ft){
@@ -4197,8 +4194,8 @@ function fakeScores(){ var o={}, R=ROUNDS[rd()];
 
 /* ═════════ RENDER LOOP ═════════ */
 function status(){ var p=ph(), n=Object.keys(players()).filter(function(k){ return players()[k]&&players()[k].g===g(); }).length;
-  if(HOST) return p==='idle'?'Open the lobby when the room has the deck.':p==='lobby'?n+' joined.':p==='brief'?'Round '+(rd()+1)+': read the scenario together.':p==='build'?'Building…':p==='run'?'Systems running.':p==='score'?'Round '+(rd()+1)+' scores.':'Final results.';
-  return p==='idle'?'Waiting for the instructor.':!joined()?'Tap Join.':p==='lobby'?'Waiting for round 1.':p==='brief'?'Read the scenario.':p==='build'?'Build your system. It saves as you go.':p==='run'?'Your system is running.':p==='score'?'Scores are in.':'Your portfolio.'; }
+  if(HOST) return p==='idle'?'Open the lobby when the room has the deck.':p==='lobby'?n+' joined.':p==='brief'?'Round '+(rd()+1)+': read the scenario together.':p==='build'?'Building…':p==='run'?'Systems running.':p==='score'?'Round '+(rd()+1)+' class results.':'Final results.';
+  return p==='idle'?'Waiting for the instructor.':!joined()?'Tap Join.':p==='lobby'?'Waiting for round 1.':p==='brief'?'Read the scenario.':p==='build'?'Build your system. It saves as you go.':p==='run'?'Your system is running.':p==='score'?'Class results are on the big screen.':'Your portfolio.'; }
 var animStop=null;
 function hostCounts(){ var R=ROUNDS[rd()], ps=players(), subs=0, loops=0, n=0; Object.keys(ps).forEach(function(k){ var q=ps[k]; if(!q||q.g!==g()) return; n++; if(!q.d||!q.d[rd()]) return; var dd=dec(q.d[rd()]); if(dd.l.length){ subs++; if(findLoops(R,withLocked(R,dd),false).length) loops++; } });
   return '<div><b>'+subs+'</b><span>systems with arrows</span></div><div><b>'+loops+'</b><span>contain a loop</span></div><div><b>'+n+'</b><span>players</span></div>'; }
@@ -4236,18 +4233,18 @@ function wirePhone(p){
     var pr=$('[data-pred]'); if(pr) pr.addEventListener('input',function(){ ls('ll-pr:'+GID+':'+g(), pr.value); $('[data-pv]').textContent=pr.value; var o={}; o[r]=+pr.value; save({pr:o}); }); }
   if(p==='run'){ var ri=rd(), e=myEval(ri), box=$('[data-run]');
     if(!e){ box.innerHTML='<div class="ll-sum vN"><b>You did not build a system this round.</b><span>Watch the big screen; you can play the next round.</span></div>'; return; }
-    var sk='ll-sc:'+GID+':'+g()+':'+ri; if(!ls(sk)){ ls(sk,'1'); var s={}, v={}, dd={}; s[ri]=e.pts; v[ri]=e.verdict; dd[ri]=ls(dKey(ri))||''; save({s:s, v:v, d:dd}); }
-    run=RunView(box, ri, myD(ri), e, {who:'Your system', big:(window.innerWidth||0)>820, onDone:function(){ var a=$('[data-after]'); if(a) a.innerHTML=breakdown(e,ROUNDS[ri])+'<button class="ll-btn ghost" data-replay>↻ Watch again</button>'; }}); }
+    var sk='ll-sc:'+GID+':'+g()+':'+ri; if(!ls(sk)){ ls(sk,'1'); var v={}, dd={}; v[ri]=e.verdict; dd[ri]=ls(dKey(ri))||''; save({v:v, d:dd}); }
+    run=RunView(box, ri, myD(ri), e, {who:'Your system', big:(window.innerWidth||0)>820, onDone:function(){ var a=$('[data-after]'); if(a) a.innerHTML='<button class="ll-btn ghost" data-replay>↻ Watch again</button>'; }}); }
 }
 SEC.addEventListener('click',function(e){
   var b=e.target.closest('button,[data-ok]'); if(!b||!SEC.contains(b)) return;
-  if(b.hasAttribute('data-hint')){ if(!bld) return; if(!window.confirm('Use a hint? It places the pieces you need and some of the arrows. Your score for this round will be 70% of what it would have been.')) return;
-    var r=rd(); ls('ll-hint:'+GID+':'+g()+':'+r,'1'); bld.hint(); var h={}; h[r]=1; save({h:h});
-    var hb=$('[data-hintbox]'); if(hb) hb.innerHTML='<span class="ll-hintused">Hint used: this round is worth 70% of its points.</span>'; return; }
+  if(b.hasAttribute('data-hint')){ if(!bld) return;
+    var r=rd(), L=Math.min(hintLevel(r)+1, hintMax(ROUNDS[r])); ls('ll-hint:'+GID+':'+g()+':'+r, String(L)); bld.hint(L); var h={}; h[r]=L; save({h:h});
+    var hb=$('[data-hintbox]'); if(hb) hb.innerHTML=hintBox(r); return; }
   if(b.hasAttribute('data-ok')){ ls('ll-ok:'+GID, b.checked?'1':'0'); save(); return; }
   if(b.hasAttribute('data-join')){ var tm=b.getAttribute('data-join')==='1'; ls(joinedKey(),'1'); ls(tmKey(), tm?'1':'0');
     save({jt:Date.now(), tm:tm?1:0}); render(true); return; }
-  if(b.hasAttribute('data-replay')){ var ri=rd(), ev=myEval(ri); if(ev){ $('[data-after]').innerHTML=''; run=RunView($('[data-run]'), ri, myD(ri), ev, {who:'Your system', big:(window.innerWidth||0)>820, onDone:function(){ $('[data-after]').innerHTML=breakdown(ev,ROUNDS[ri])+'<button class="ll-btn ghost" data-replay>↻ Watch again</button>'; }}); } return; }
+  if(b.hasAttribute('data-replay')){ var ri=rd(), ev=myEval(ri); if(ev){ $('[data-after]').innerHTML=''; run=RunView($('[data-run]'), ri, myD(ri), ev, {who:'Your system', big:(window.innerWidth||0)>820, onDone:function(){ $('[data-after]').innerHTML='<button class="ll-btn ghost" data-replay>↻ Watch again</button>'; }}); } return; }
   if(HOST && b.hasAttribute('data-skip')){ playItem(seqI+1); return; }
   if(HOST && b.hasAttribute('data-hold')){ clearTimeout(ansT); var nx=$('.ll-next'); if(nx) nx.innerHTML='Paused. <button class="ll-btn ghost" data-skip>Play the next one ▸</button>'; return; }
   if(HOST && backend && b.dataset.h) hostClick(b.dataset.h);
